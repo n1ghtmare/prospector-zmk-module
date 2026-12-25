@@ -27,9 +27,22 @@ struct connection_update_state {
     bool connected;
 };
 
+// Peripheral slots belong to each half's Bluetooth address and are saved on the
+// central, in the order the halves were first paired. If that order does not
+// match where the halves sit on the desk, swap them here instead of re-pairing
+// (re-pairing would need a settings reset on the central).
+static uint8_t display_index_for_source(uint8_t source) {
+#if IS_ENABLED(CONFIG_PROSPECTOR_SWAP_PERIPHERAL_ORDER)
+    if (source < ZMK_SPLIT_BLE_PERIPHERAL_COUNT) {
+        return ZMK_SPLIT_BLE_PERIPHERAL_COUNT - 1 - source;
+    }
+#endif
+    return source;
+}
+
 static void set_battery_bar_value(lv_obj_t *widget, struct battery_update_state state) {
     if (initialized) {
-        lv_obj_t *info_container = lv_obj_get_child(widget, state.source);
+        lv_obj_t *info_container = lv_obj_get_child(widget, display_index_for_source(state.source));
         lv_obj_t *bar = lv_obj_get_child(info_container, 0);
         lv_obj_t *num = lv_obj_get_child(info_container, 1);
 
@@ -52,7 +65,7 @@ static void set_battery_bar_value(lv_obj_t *widget, struct battery_update_state 
 
 static void set_battery_bar_connected(lv_obj_t *widget, struct connection_update_state state) {
     if (initialized) {
-        lv_obj_t *info_container = lv_obj_get_child(widget, state.source);
+        lv_obj_t *info_container = lv_obj_get_child(widget, display_index_for_source(state.source));
         lv_obj_t *bar = lv_obj_get_child(info_container, 0);
         lv_obj_t *num = lv_obj_get_child(info_container, 1);
         lv_obj_t *nc_bar = lv_obj_get_child(info_container, 2);

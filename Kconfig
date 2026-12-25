@@ -2,6 +2,10 @@ config PROSPECTOR_LAYER_ROLLER_ALL_CAPS
     bool "Convert layer names to all caps"
     default n
 
+config PROSPECTOR_SWAP_PERIPHERAL_ORDER
+    bool "Show the split peripherals in reverse order on the battery bar"
+    default n
+
 config PROSPECTOR_ROTATE_DISPLAY_180
     bool "Rotate the display 180 degrees"
     default n

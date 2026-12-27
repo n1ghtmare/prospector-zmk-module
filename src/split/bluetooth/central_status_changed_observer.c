@@ -108,8 +108,6 @@ int release_psptr_peripheral_slot_for_conn(struct bt_conn *conn) {
 }
 
 static void split_central_process_connection(struct bt_conn *conn) {
-    int err;
-
     LOG_DBG("Current security for connection: %d", bt_conn_get_security(conn));
 
     struct psptr_peripheral_slot *slot = psptr_peripheral_slot_for_conn(conn);

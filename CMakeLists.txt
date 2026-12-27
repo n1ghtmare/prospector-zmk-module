@@ -2,6 +2,8 @@ zephyr_include_directories(include)
 zephyr_include_directories(${APPLICATION_SOURCE_DIR}/include)
 zephyr_library()
 
+zephyr_library_sources_ifdef(CONFIG_PROSPECTOR_REBOOT_ON_FATAL_ERROR src/recovery.c)
+
 if(CONFIG_SHIELD_PROSPECTOR_ADAPTER)
 
         add_subdirectory(${ZEPHYR_CURRENT_MODULE_DIR}/drivers/display)

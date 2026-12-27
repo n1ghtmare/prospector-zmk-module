@@ -126,7 +126,7 @@ static void split_central_process_connection(struct bt_conn *conn) {
             info.le.latency, info.le.phy->rx_phy);
 
     raise_zmk_split_central_status_changed((struct zmk_split_central_status_changed){
-        .slot = peripheral_slot_index_for_conn(conn),
+        .slot = psptr_peripheral_slot_index_for_conn(conn),
         .connected = true,
     });
 }
@@ -167,16 +167,25 @@ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
 
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr_str, sizeof(addr_str));
 
+    // This callback also fires for the host connection (the dongle is the
+    // peripheral there) and for connections that never got a slot. ZMK's own
+    // peripheral_slot_index_for_conn() returns -EINVAL for those, which used to
+    // be truncated into a bogus uint8_t slot and crash the battery bar widget.
+    // Only peripherals this observer reserved a slot for are reported.
+    int slot_idx = psptr_peripheral_slot_index_for_conn(conn);
+    if (slot_idx < 0) {
+        LOG_DBG("Disconnected: %s (reason %d), not a peripheral slot", addr_str, reason);
+        return;
+    }
+
     LOG_DBG("Disconnected: %s (reason %d)", addr_str, reason);
 
     raise_zmk_split_central_status_changed((struct zmk_split_central_status_changed){
-        .slot = peripheral_slot_index_for_conn(conn),
+        .slot = slot_idx,
         .connected = false,
     });
 
-    // k_msleep(100);
-
-    err = release_psptr_peripheral_slot_for_conn(conn);
+    err = release_psptr_peripheral_slot(slot_idx);
 
     if (err < 0) {
         return;

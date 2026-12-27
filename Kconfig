@@ -19,3 +19,18 @@ config PROSPECTOR_FIXED_BRIGHTNESS
     default 50
     range 1 100
     depends on !PROSPECTOR_USE_AMBIENT_LIGHT_SENSOR
+
+config PROSPECTOR_REBOOT_ON_FATAL_ERROR
+    bool "Reboot instead of halting when the firmware crashes"
+    default n
+    select REBOOT
+
+config PROSPECTOR_WATCHDOG
+    bool "Reboot automatically when the firmware stops responding"
+    default n
+    select WATCHDOG
+
+config PROSPECTOR_WATCHDOG_TIMEOUT_MS
+    int "Watchdog timeout in milliseconds"
+    default 10000
+    depends on PROSPECTOR_WATCHDOG
